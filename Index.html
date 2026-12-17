@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
+<title>Мои капли</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f5f7fb;color:#172033;font-family:system-ui;max-width:600px;margin:auto}
+h1{font-size:26px}
+.card{background:white;border:1px solid #e5e8ef;border-radius:18px;padding:16px;margin:12px 0}
+select{width:100%;padding:13px;border-radius:12px;border:1px solid #ccd3df;font-size:16px}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #eee}
+.time{font-size:18px;font-weight:750;width:60px}
+.med{flex:1;font-size:15px}
+input{width:25px;height:25px;accent-color:#16834a}
+.bar{height:9px;background:#e9edf3;border-radius:10px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:#16834a;width:0}
+button{padding:12px;border:0;border-radius:12px;background:#e9edf4;font-size:15px;font-weight:600}
+.buttons{display:flex;gap:10px}
+.buttons button{flex:1}
+.small{color:#667085;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>💧 Мои капли</h1>
+<p class="small">Календарь лечения · 30 дней</p>
+
+<div class="card">
+<strong>Выбери день</strong>
+<select id="day"></select>
+<div style="display:flex;justify-content:space-between;margin-top:18px">
+<strong id="date"></strong>
+<strong id="count">0/0</strong>
+</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="small" id="phase"></div>
+</div>
+
+<div class="card">
+<strong>Расписание на сегодня</strong>
+<div id="tasks"></div>
+<div class="buttons" style="margin-top:15px">
+<button id="prev">← Назад</button>
+<button id="next">Далее →</button>
+</div>
+</div>
+
+<div class="card">
+<strong>Назначение врача</strong>
+<p class="small">Левофлоксацин: 1–2 капли, 4 раза в день, 5 дней.</p>
+<p class="small">Дексаметазон 0,1%: первая неделя — 3 раза; вторая — 2 раза; третья — 1 раз в день.</p>
+<p class="small">Увлажняющие: один выбранный вариант из назначения, 7 раз в день, 1 месяц.</p>
+<p class="small">Время в расписании примерное, поскольку врач не указал часы. Согласуй интервалы с врачом или фармацевтом. Не используй все альтернативные увлажняющие препараты одновременно.</p>
+</div>
+
+<script>
+const start=new Date(2026,11,17);
+const names=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const day=document.getElementById('day');
+const tasks=document.getElementById('tasks');
+
+for(let n=1;n<=30;n++){
+ let d=new Date(start);d.setDate(d.getDate()+n-1);
+ let o=document.createElement('option');
+ o.value=n;
+ o.textContent=`День ${n} · ${d.getDate()} ${names[d.getMonth()]}`;
+ day.append(o);
+}
+
+function getTasks(n){
+ let a=[];
+ if(n<=5){
+  ['07:00','11:00','15:00','19:00'].forEach(t=>a.push([t,'Левофлоксацин']));
+ }
+ let dex=n<=7?['07:10','14:10','21:10']:
+ n<=14?['07:10','21:10']:
+ n<=21?['07:10']:[];
+ dex.forEach(t=>a.push([t,'Дексаметазон']));
+ ['07:20','09:30','12:00','14:30','17:00','19:30','22:00']
+ .forEach(t=>a.push([t,'Увлажняющие капли']));
+ return a.sort((a,b)=>a[0].localeCompare(b[0]));
+}
+
+function render(){
+ let n=Number(day.value);
+ let d=new Date(start);d.setDate(d.getDate()+n-1);
+ document.getElementById('date').textContent=
+ `${d.getDate()} ${names[d.getMonth()]} · день ${n}`;
+
+ document.getElementById('phase').textContent=
+ (n<=5?'Левофлоксацин продолжается':'Левофлоксацин завершён')+
+ ' · '+(n<=7?'Дексаметазон 3 раза':
+ n<=14?'Дексаметазон 2 раза':
+ n<=21?'Дексаметазон 1 раз':'Дексаметазон завершён');
+
+ let list=getTasks(n),done=0;
+ tasks.replaceChildren();
+
+ list.forEach((item,i)=>{
+  let key=`kapli-${n}-${i}`;
+  let label=document.createElement('label');
+  label.className='row';
+  let time=document.createElement('span');
+  time.className='time';time.textContent=item[0];
+  let med=document.createElement('span');
+  med.className='med';med.textContent=item[1];
+  let cb=document.createElement('input');
+  cb.type='checkbox';
+  cb.checked=localStorage.getItem(key)==='1';
+  if(cb.checked)done++;
+  cb.onchange=()=>{
+   localStorage.setItem(key,cb.checked?'1':'0');
+   render();
+  };
+  label.append(time,med,cb);
+  tasks.append(label);
+ });
+
+ document.getElementById('count').textContent=`${done}/${list.length}`;
+ document.getElementById('fill').style.width=
+ `${done/list.length*100}%`;
+ document.getElementById('prev').disabled=n===1;
+ document.getElementById('next').disabled=n===30;
+}
+
+day.onchange=render;
+document.getElementById('prev').onclick=()=>{day.value=Number(day.value)-1;render()};
+document.getElementById('next').onclick=()=>{day.value=Number(day.value)+1;render()};
+day.value=1;
+render();
+
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js');
+ });
+}
+</script>
+</body>
+</html>
