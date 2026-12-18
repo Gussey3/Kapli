@@ -2,141 +2,380 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f7fb">
-<title>Мои капли</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Мой календарь капель</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:#f5f7fb;color:#172033;font-family:system-ui;max-width:600px;margin:auto}
-h1{font-size:26px}
-.card{background:white;border:1px solid #e5e8ef;border-radius:18px;padding:16px;margin:12px 0}
-select{width:100%;padding:13px;border-radius:12px;border:1px solid #ccd3df;font-size:16px}
-.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #eee}
-.time{font-size:18px;font-weight:750;width:60px}
-.med{flex:1;font-size:15px}
-input{width:25px;height:25px;accent-color:#16834a}
-.bar{height:9px;background:#e9edf3;border-radius:10px;overflow:hidden;margin:12px 0}
-.fill{height:100%;background:#16834a;width:0}
-button{padding:12px;border:0;border-radius:12px;background:#e9edf4;font-size:15px;font-weight:600}
-.buttons{display:flex;gap:10px}
-.buttons button{flex:1}
-.small{color:#667085;font-size:13px;line-height:1.5}
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172033;
+  background: #f5f7fb;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px 14px 36px;
+  max-width: 620px;
+  margin-inline: auto;
+}
+h1 { font-size: 25px; margin: 0 0 5px; }
+.muted { color: #667085; font-size: 14px; }
+.card {
+  background: white;
+  border: 1px solid #e4e8f0;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 12px 0;
+}
+select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 13px;
+  border: 1px solid #ccd3df;
+  border-radius: 12px;
+  background: white;
+}
+.progress {
+  height: 9px;
+  background: #e9edf3;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0 5px;
+}
+.bar {
+  height: 100%;
+  background: #16834a;
+  transition: width .2s;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  border-bottom: 1px solid #edf0f4;
+  min-height: 58px;
+}
+.row:last-child { border: 0; }
+.time {
+  font-size: 17px;
+  font-weight: 750;
+  width: 58px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.med { flex: 1; font-size: 15px; }
+.dose {
+  display: block;
+  color: #667085;
+  font-size: 12px;
+  margin-top: 2px;
+}
+input[type=checkbox] {
+  width: 25px;
+  height: 25px;
+  accent-color: #16834a;
+  flex-shrink: 0;
+}
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 650;
+  background: #e9edf4;
+  color: #172033;
+  cursor: pointer;
+}
+button:disabled { opacity: .4; }
+.buttons { display: flex; gap: 9px; }
+.buttons button { flex: 1; }
+.today-button {
+  background: #16834a;
+  color: white;
+  width: 100%;
+  margin-top: 10px;
+}
+.notice {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #596579;
+}
 </style>
 </head>
 <body>
-<h1>💧 Мои капли</h1>
-<p class="small">Календарь лечения · 30 дней</p>
 
-<div class="card">
-<strong>Выбери день</strong>
-<select id="day"></select>
-<div style="display:flex;justify-content:space-between;margin-top:18px">
-<strong id="date"></strong>
-<strong id="count">0/0</strong>
-</div>
-<div class="bar"><div class="fill" id="fill"></div></div>
-<div class="small" id="phase"></div>
-</div>
+<header>
+  <h1>Мой календарь капель 💧</h1>
+  <div class="muted">17 декабря 2026 — 15 января 2027</div>
+</header>
 
-<div class="card">
-<strong>Расписание на сегодня</strong>
-<div id="tasks"></div>
-<div class="buttons" style="margin-top:15px">
-<button id="prev">← Назад</button>
-<button id="next">Далее →</button>
-</div>
-</div>
+<section class="card">
+  <strong>Выбери день лечения</strong>
+  <select id="day" style="margin-top:10px"></select>
+  <button class="today-button" id="today">📅 Перейти на сегодня</button>
 
-<div class="card">
-<strong>Назначение врача</strong>
-<p class="small">Левофлоксацин: 1–2 капли, 4 раза в день, 5 дней.</p>
-<p class="small">Дексаметазон 0,1%: первая неделя — 3 раза; вторая — 2 раза; третья — 1 раз в день.</p>
-<p class="small">Увлажняющие: один выбранный вариант из назначения, 7 раз в день, 1 месяц.</p>
-<p class="small">Время в расписании примерное, поскольку врач не указал часы. Согласуй интервалы с врачом или фармацевтом. Не используй все альтернативные увлажняющие препараты одновременно.</p>
-</div>
+  <div style="display:flex;justify-content:space-between;margin-top:16px">
+    <strong id="daytitle"></strong>
+    <strong id="count"></strong>
+  </div>
+
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+  </div>
+  <div id="phase" class="muted"></div>
+</section>
+
+<section class="card">
+  <strong>Расписание по времени</strong>
+  <div id="tasks"></div>
+
+  <div class="buttons" style="margin-top:12px">
+    <button id="prev">← Назад</button>
+    <button id="next">Вперёд →</button>
+  </div>
+</section>
+
+<section class="card">
+  <strong>Назначение врача</strong>
+
+  <p class="notice">
+    <b>Левофлоксацин:</b>
+    1–2 капли, 4 раза в день, 5 дней.
+  </p>
+
+  <p class="notice">
+    <b>Дексаметазон 0,1%:</b>
+    первая неделя — 3 раза в день;
+    вторая неделя — 2 раза в день;
+    третья неделя — 1 раз в день.
+  </p>
+
+  <p class="notice">
+    <b>Увлажняющие капли:</b>
+    один из вариантов назначения:
+    Хиломакс-Комод ИЛИ Хилопарин-Комод
+    ИЛИ Артелак Всплеск ИЛИ Катионорм.
+    7 раз в день, 1 месяц.
+  </p>
+
+  <p class="notice">
+    Время в расписании примерное, поскольку врач
+    не указал конкретные часы. Согласуй интервалы
+    с врачом или фармацевтом. Не используй все
+    альтернативные увлажняющие средства одновременно.
+  </p>
+</section>
 
 <script>
-const start=new Date(2026,11,17);
-const names=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const day=document.getElementById('day');
-const tasks=document.getElementById('tasks');
+const start = new Date(2026, 11, 17);
+const monthNames = [
+  "января","февраля","марта","апреля",
+  "мая","июня","июля","августа",
+  "сентября","октября","ноября","декабря"
+];
 
-for(let n=1;n<=30;n++){
- let d=new Date(start);d.setDate(d.getDate()+n-1);
- let o=document.createElement('option');
- o.value=n;
- o.textContent=`День ${n} · ${d.getDate()} ${names[d.getMonth()]}`;
- day.append(o);
+const sel = document.getElementById("day");
+const tasksEl = document.getElementById("tasks");
+
+function getCourseDay() {
+  const now = new Date();
+  const today = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  const firstDay = new Date(
+    start.getFullYear(),
+    start.getMonth(),
+    start.getDate()
+  );
+
+  const diff = Math.floor(
+    (today - firstDay) / 86400000
+  ) + 1;
+
+  return Math.max(1, Math.min(30, diff));
 }
 
-function getTasks(n){
- let a=[];
- if(n<=5){
-  ['07:00','11:00','15:00','19:00'].forEach(t=>a.push([t,'Левофлоксацин']));
- }
- let dex=n<=7?['07:10','14:10','21:10']:
- n<=14?['07:10','21:10']:
- n<=21?['07:10']:[];
- dex.forEach(t=>a.push([t,'Дексаметазон']));
- ['07:20','09:30','12:00','14:30','17:00','19:30','22:00']
- .forEach(t=>a.push([t,'Увлажняющие капли']));
- return a.sort((a,b)=>a[0].localeCompare(b[0]));
+let current = getCourseDay();
+
+// Создаём список всех 30 дней
+for (let n = 1; n <= 30; n++) {
+  const d = new Date(start);
+  d.setDate(start.getDate() + n - 1);
+
+  const option = document.createElement("option");
+  option.value = n;
+  option.textContent =
+    `День ${n} · ${d.getDate()} ${monthNames[d.getMonth()]}`;
+
+  sel.append(option);
 }
 
-function render(){
- let n=Number(day.value);
- let d=new Date(start);d.setDate(d.getDate()+n-1);
- document.getElementById('date').textContent=
- `${d.getDate()} ${names[d.getMonth()]} · день ${n}`;
+function getTasks(day) {
+  let tasks = [];
 
- document.getElementById('phase').textContent=
- (n<=5?'Левофлоксацин продолжается':'Левофлоксацин завершён')+
- ' · '+(n<=7?'Дексаметазон 3 раза':
- n<=14?'Дексаметазон 2 раза':
- n<=21?'Дексаметазон 1 раз':'Дексаметазон завершён');
+  if (day <= 5) {
+    tasks.push(
+      ["07:00", "Левофлоксацин"],
+      ["11:00", "Левофлоксацин"],
+      ["15:00", "Левофлоксацин"],
+      ["19:00", "Левофлоксацин"]
+    );
+  }
 
- let list=getTasks(n),done=0;
- tasks.replaceChildren();
+  let dexTimes = [];
 
- list.forEach((item,i)=>{
-  let key=`kapli-${n}-${i}`;
-  let label=document.createElement('label');
-  label.className='row';
-  let time=document.createElement('span');
-  time.className='time';time.textContent=item[0];
-  let med=document.createElement('span');
-  med.className='med';med.textContent=item[1];
-  let cb=document.createElement('input');
-  cb.type='checkbox';
-  cb.checked=localStorage.getItem(key)==='1';
-  if(cb.checked)done++;
-  cb.onchange=()=>{
-   localStorage.setItem(key,cb.checked?'1':'0');
-   render();
-  };
-  label.append(time,med,cb);
-  tasks.append(label);
- });
+  if (day <= 7) {
+    dexTimes = ["07:10", "14:10", "21:10"];
+  } else if (day <= 14) {
+    dexTimes = ["07:10", "21:10"];
+  } else if (day <= 21) {
+    dexTimes = ["07:10"];
+  }
 
- document.getElementById('count').textContent=`${done}/${list.length}`;
- document.getElementById('fill').style.width=
- `${done/list.length*100}%`;
- document.getElementById('prev').disabled=n===1;
- document.getElementById('next').disabled=n===30;
+  dexTimes.forEach(time => {
+    tasks.push([time, "Дексаметазон 0,1%"]);
+  });
+
+  [
+    "07:20",
+    "09:30",
+    "12:00",
+    "14:30",
+    "17:00",
+    "19:30",
+    "22:00"
+  ].forEach(time => {
+    tasks.push([time, "Увлажняющие капли"]);
+  });
+
+  return tasks.sort((a, b) =>
+    a[0].localeCompare(b[0])
+  );
 }
 
-day.onchange=render;
-document.getElementById('prev').onclick=()=>{day.value=Number(day.value)-1;render()};
-document.getElementById('next').onclick=()=>{day.value=Number(day.value)+1;render()};
-day.value=1;
+// Ключи хранения оставлены совместимыми с предыдущей версией
+function storageKey(day, index) {
+  return `eye-drops-tracker-2026-${day}-${index}`;
+}
+
+function render() {
+  current = Number(sel.value);
+
+  const d = new Date(start);
+  d.setDate(start.getDate() + current - 1);
+
+  document.getElementById("daytitle").textContent =
+    `${d.getDate()} ${monthNames[d.getMonth()]} · день ${current}`;
+
+  let phase =
+    current <= 5
+      ? "Левофлоксацин: курс продолжается"
+      : "Левофлоксацин: курс завершён";
+
+  phase += " · ";
+
+  phase += current <= 7
+    ? "Дексаметазон: 3 раза"
+    : current <= 14
+      ? "Дексаметазон: 2 раза"
+      : current <= 21
+        ? "Дексаметазон: 1 раз"
+        : "Дексаметазон: курс по схеме завершён";
+
+  document.getElementById("phase").textContent = phase;
+
+  const tasks = getTasks(current);
+  tasksEl.replaceChildren();
+
+  let done = 0;
+
+  tasks.forEach((task, index) => {
+    const row = document.createElement("label");
+    row.className = "row";
+
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = task[0];
+
+    const med = document.createElement("span");
+    med.className = "med";
+    med.textContent = task[1];
+
+    const dose = document.createElement("span");
+    dose.className = "dose";
+    dose.textContent = "1–2 капли (согласно назначению)";
+    med.append(dose);
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked =
+      localStorage.getItem(storageKey(current, index)) === "1";
+
+    if (checkbox.checked) done++;
+
+    checkbox.addEventListener("change", () => {
+      localStorage.setItem(
+        storageKey(current, index),
+        checkbox.checked ? "1" : "0"
+      );
+      render();
+    });
+
+    row.append(time, med, checkbox);
+    tasksEl.append(row);
+  });
+
+  document.getElementById("count").textContent =
+    `${done}/${tasks.length}`;
+
+  document.getElementById("bar").style.width =
+    `${done / tasks.length * 100}%`;
+
+  document.getElementById("prev").disabled = current === 1;
+  document.getElementById("next").disabled = current === 30;
+}
+
+function goToToday() {
+  current = getCourseDay();
+  sel.value = String(current);
+  render();
+}
+
+sel.addEventListener("change", render);
+
+document.getElementById("today").addEventListener(
+  "click", goToToday
+);
+
+document.getElementById("prev").addEventListener(
+  "click", () => {
+    sel.value = String(Math.max(1, current - 1));
+    render();
+  }
+);
+
+document.getElementById("next").addEventListener(
+  "click", () => {
+    sel.value = String(Math.min(30, current + 1));
+    render();
+  }
+);
+
+// При каждом открытии автоматически выбирается сегодняшний день
+sel.value = String(current);
 render();
 
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js');
- });
+// Регистрация Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  });
 }
 </script>
 </body>
