@@ -1,4 +1,4 @@
-const CACHE = "kapli-app-v1";
+const CACHE = "kapli-app-v2";
 
 const FILES = [
   "./",
